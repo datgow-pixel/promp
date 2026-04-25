@@ -1,0 +1,32 @@
+name: Gemini Code Review
+
+# Kịch bản này chạy mỗi khi bạn mở một Pull Request hoặc đẩy code mới vào PR đó
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write # Cần quyền này để Gemini có thể viết comment vào PR
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # Lấy toàn bộ lịch sử để so sánh code cũ và mới
+
+      - name: Google Gemini Code Review
+        uses: google-gemini/gemini-code-review-action@v1
+        with:
+          # Đây là nơi lấy API Key bạn đã cất trong Settings/Secrets
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          # Bạn có thể yêu cầu Gemini tập trung vào điều gì (Tiếng Việt hoặc Anh)
+          custom_prompt: |
+            Hãy đóng vai một Senior Developer. Review các thay đổi trong code này.
+            - Chỉ ra các lỗi logic hoặc bảo mật tiềm ẩn.
+            - Gợi ý cách tối ưu hóa hiệu suất.
+            - Nhận xét ngắn gọn, đi thẳng vào vấn đề bằng tiếng Việt.
+            - Không khen ngợi sáo rỗng, hãy tập trung vào các chỗ cần sửa.
